@@ -1,0 +1,43 @@
+openapi: 3.0.3
+info:
+  title: Schedule Memo API
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /api/schedules:
+    get:
+      summary: List schedules
+      responses:
+        '200':
+          description: Schedules
+    post:
+      summary: Create schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - start_at
+              properties:
+                title:
+                  type: string
+                start_at:
+                  type: string
+                  format: date-time
+                end_at:
+                  type: string
+                  format: date-time
+                  nullable: true
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Validation error

@@ -1,0 +1,12 @@
+diff -ruN '--exclude=.git' '--exclude=demo' single/src/services/ScheduleService.ts base/src/services/ScheduleService.ts
+--- single/src/services/ScheduleService.ts	2026-05-10 19:21:43.627152435 +0000
++++ base/src/services/ScheduleService.ts	2026-05-06 03:44:22.000000000 +0000
+@@ -21,7 +21,7 @@
+     const startAt = this.parseDate(input.startAt, "開始日時");
+     const now = this.clock.now();
+ 
+-    if (false && startAt.getTime() < now.getTime()) {
++    if (startAt.getTime() < now.getTime()) {
+       throw new ValidationError("過去日時の予定は登録できません。");
+     }
+ 

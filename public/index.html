@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>予定メモPoC</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 880px; margin: 32px auto; padding: 0 16px; }
+      header { border-bottom: 1px solid #ddd; margin-bottom: 24px; }
+      nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+      nav span { border: 1px solid #ccc; border-radius: 999px; padding: 6px 12px; background: #fafafa; }
+      form { display: grid; gap: 12px; border: 1px solid #ddd; padding: 16px; border-radius: 12px; margin-bottom: 24px; }
+      label { display: grid; gap: 4px; }
+      input, button { font: inherit; padding: 8px; }
+      button { cursor: pointer; }
+      .error { color: #b00020; font-weight: 600; }
+      .success { color: #0a6b2b; font-weight: 600; }
+      li { margin-bottom: 8px; }
+      .placeholder { color: #666; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>予定メモPoC</h1>
+      <p>ChatGPT生成 → Unit/Mock IT → GitHub Actions CI を見せるための最小アプリです。</p>
+    </header>
+
+    <nav>
+      <span>ダッシュボード</span>
+      <span>予定一覧</span>
+      <span>予定登録</span>
+      <span class="placeholder">予定詳細 placeholder</span>
+      <span class="placeholder">カテゴリ管理 placeholder</span>
+      <span class="placeholder">設定 placeholder</span>
+      <span class="placeholder">操作ログ placeholder</span>
+    </nav>
+
+    <section>
+      <h2>予定登録</h2>
+      <form id="schedule-form">
+        <label>タイトル<input name="title" value="明日のデモ準備" required /></label>
+        <label>開始日時<input name="startAt" type="datetime-local" required /></label>
+        <label>終了日時<input name="endAt" type="datetime-local" /></label>
+        <button type="submit">登録</button>
+      </form>
+      <p id="message"></p>
+    </section>
+
+    <section>
+      <h2>予定一覧</h2>
+      <ul id="schedule-list"></ul>
+    </section>
+
+    <script>
+      const form = document.getElementById("schedule-form");
+      const message = document.getElementById("message");
+      const list = document.getElementById("schedule-list");
+      const startInput = form.elements.startAt;
+      const oneHourLater = new Date(Date.now() + 60 * 60 * 1000);
+      startInput.value = toLocalDateTime(oneHourLater);
+
+      function toLocalDateTime(date) {
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 16);
+      }
+
+      async function loadSchedules() {
+        const response = await fetch("/api/schedules");
+        const data = await response.json();
+        list.innerHTML = "";
+        for (const schedule of data.schedules) {
+          const item = document.createElement("li");
+          item.textContent = `${schedule.title}: ${schedule.startAt} 〜 ${schedule.endAt}`;
+          list.appendChild(item);
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = "";
+        message.className = "";
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+        if (!payload.endAt) delete payload.endAt;
+        const response = await fetch("/api/schedules", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          message.textContent = data.error ?? "登録に失敗しました。";
+          message.className = "error";
+          return;
+        }
+        message.textContent = "登録しました。終了日時未入力の場合は開始日時+1時間になります。";
+        message.className = "success";
+        await loadSchedules();
+      });
+
+      loadSchedules();
+    </script>
+  </body>
+</html>

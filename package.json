@@ -1,0 +1,32 @@
+{
+  "name": "schedule-memo-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mail-safe minimal schedule memo app demo for Claude Code development process PoC",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run test && npm run build",
+    "test:coverage": "vitest run --coverage",
+    "check:coverage": "npm run test:coverage && npm run build"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3",
+    "vitest": "^2.0.5",
+    "@vitest/coverage-v8": "^2.0.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
